@@ -1,3 +1,4 @@
+
 import {
     Baby,
     LayoutDashboard,
@@ -6,21 +7,34 @@ import {
     Gift,
     Settings,
     ExternalLink,
-} from "lucide-react";
+} from "lucide-react"
+
+type Page = "dashboard" | "products"
+
+interface SidebarProps {
+    currentPage: Page
+    onNavigate: (page: Page) => void
+}
 
 const menuItems = [
-    { label: 'Dashboard', icon: LayoutDashboard, active: true },
-    { label: 'Meu enxoval', icon: Package, active: true },
-    { label: 'Categorias', icon: Tags, active: true },
-    { label: 'Reservas', icon: Gift, active: true },
+    {
+        label: "Dashboard",
+        icon: LayoutDashboard,
+        page: "dashboard" as const,
+    },
+    {
+        label: "Meu enxoval",
+        icon: Package,
+        page: "products" as const,
+    },
 ]
 
-function Sidebar() {
-    return(
-        <aside className="flex min-h-screen w-64 flex-col border-r border-[#E8E5DC] bg-white p-5">
-            <div className="mb-10 flex items-center gap-3">
-                <div className="rounded-x1 bg-[#E5EDE3] p-2">
-                    <Baby className="h-7 w-7 text-[#829A83}" />
+function Sidebar({ currentPage, onNavigate }: SidebarProps) {
+    return (
+        <aside className="flex w-full shrink-0 flex-col border-b border-[#E8E5DC] bg-white p-4 sm:p-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+            <div className="mb-5 flex items-center gap-3 lg:mb-10">
+                <div className="rounded-xl bg-[#E5EDE3] p-2">
+                    <Baby className="h-7 w-7 text-[#829A83]" />
                 </div>
 
                 <div>
@@ -33,24 +47,26 @@ function Sidebar() {
                 </div>
             </div>
 
-            <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-winder text-gray-400">
+            <p className="mb-3 hidden px-3 text-xs font-semibold uppercase tracking-wider text-gray-400 lg:block">
                 Menu Principal
             </p>
 
-            <nav className="flex flex-col gap-2">
+            <nav className="flex flex-row gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
                 {menuItems.map((item) => {
                     const Icon = item.icon
+                    const isActive = currentPage === item.page
 
-                    return(
+                    return (
                         <button
-                            key={item.label}
+                            key={item.page}
                             type="button"
-                            className={`flex items-center gap-3 rounded-x1 px-4 py-3 text-sm transition-colors ${
-                                item.active
-                                ? 'bg-[#E5EDE3] font-semibold text-[#536B56]'
-                                    : 'text-gray-500 hover:bg-[#F4F5F0]'
+                            onClick={() => onNavigate(item.page)}
+                            className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
+                                isActive
+                                    ? "bg-[#E5EDE3] font-semibold text-[#536B56]"
+                                    : "text-gray-500 hover:bg-[#F4F5F0]"
                             }`}
-                            >
+                        >
                             <Icon size={19} />
                             {item.label}
                         </button>
@@ -58,17 +74,39 @@ function Sidebar() {
                 })}
             </nav>
 
-            <div className="mt-auto flex flex-col gap-2">
-                <button className=" flex items-center gap-3 rounded-x1 px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]">
+            <div className="mt-4 hidden flex-col gap-2 border-t border-[#E8E5DC] pt-4 lg:mt-auto lg:flex">
+                <button
+                    type="button"
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
+                >
+                    <Tags size={19} />
+                    Categorias
+                </button>
+
+                <button
+                    type="button"
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
+                >
+                    <Gift size={19} />
+                    Reservas
+                </button>
+
+                <button
+                    type="button"
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
+                >
                     <ExternalLink size={19} />
                     Visualizar lista pública
                 </button>
-                <button className="flex items-center gap-3 roudend-x1 px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]">
+
+                <button
+                    type="button"
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
+                >
                     <Settings size={19} />
                     Configurações
                 </button>
             </div>
-
         </aside>
     )
 }
