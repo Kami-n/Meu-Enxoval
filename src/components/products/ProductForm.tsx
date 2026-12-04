@@ -10,7 +10,7 @@ import {
 } from '../../types/Product'
 
 interface ProductFormProps {
-    onSave: (product: Product) => void
+    onSave: (product: Product) => Promise<void>
     onCancel: () => void
     initialProduct?: Product
 }
@@ -18,6 +18,9 @@ interface ProductFormProps {
 function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
     const [name, setName] = useState(initialProduct?.name ?? '')
     const [category, setCategory] = useState(initialProduct?.category ?? 'Roupinhas')
+    const [isSaving, setIsSaving] = useState(false)
+    const [saveError, setSaveError] = useState('')
+
     const [trackingMode, setTrackingMode] = useState<'sizes' | 'simple'>(
         initialProduct?.trackingMode ?? 'sizes'
     )
@@ -38,8 +41,8 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
     const [notes, setNotes] = useState(initialProduct?.notes ?? '')
 
     function addSize() {
-        setSizes([
-            ...sizes,
+        setSizes((current) => [
+            ...current,
             {
                 id: crypto.randomUUID(),
                 size: '',
@@ -65,28 +68,35 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
         setSizes((current) => current.filter((item) => item.id !== id))
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        setSaveError('')
+
+        if (isSaving) return
 
         if (!name.trim()) {
-            alert('Informe o nome do produto.')
+            setSaveError('Informe o nome do produto.')
             return
         }
 
         if (trackingMode === 'sizes') {
-            if (
-                sizes.length === 0 ||
-                sizes.some(
-                    (item) =>
-                        !item.size.trim() ||
-                        !Number.isInteger(item.quantity) ||
-                        !Number.isInteger(item.acquired) ||
-                        item.quantity < 1 ||
-                        item.acquired < 0 ||
-                        item.acquired > item.quantity,
-                )
-            ) {
-                alert('Confira os tamanhos e as quantidades informadas.')
+            if (sizes.length === 0) {
+                setSaveError('Adicione pelo menos um tamanho.')
+                return
+            }
+
+            const invalidSize = sizes.some(
+                (item) =>
+                    !item.size.trim() ||
+                    !Number.isInteger(item.quantity) ||
+                    !Number.isInteger(item.acquired) ||
+                    item.quantity < 1 ||
+                    item.acquired < 0 ||
+                    item.acquired > item.quantity,
+            )
+
+            if (invalidSize) {
+                setSaveError('Confira os tamanhos e as quantidades informadas.')
                 return
             }
         } else if (
@@ -96,7 +106,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
             acquired < 0 ||
             acquired > quantity
         ) {
-            alert('Confira as quantidades informadas.')
+            setSaveError('Confira as quantidades informadas.')
             return
         }
 
@@ -112,11 +122,27 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
             createdAt: initialProduct?.createdAt ?? new Date().toISOString(),
         }
 
-        onSave(product)
+        try {
+            setIsSaving(true)
+            await onSave(product)
+        } catch (error) {
+            console.error('Erro ao salvar produto:', error)
+
+            setSaveError(
+                error instanceof Error
+                    ? error.message
+                    : 'Não foi possível salvar o produto. Tente novamente.'
+            )
+        } finally {
+            setIsSaving(false)
+        }
     }
 
     return (
-        <form onSubmit={handleSubmit} className="w-full min-w-0 space-y-5">
+        <form
+            onSubmit={handleSubmit}
+            className="w-full min-w-0 space-y-5"
+        >
 
             {/* Nome do produto */}
             <div className="min-w-0">
@@ -130,6 +156,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                     placeholder="Ex.: Body manga curta"
                     className="w-full min-w-0 rounded-xl border border-gray-200 p-3 text-base outline-none focus:border-[#829A83]"
                     required
+                    disabled={isSaving}
                 />
             </div>
 
@@ -143,6 +170,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
                     className="w-full min-w-0 rounded-xl border border-gray-200 p-3 text-base outline-none focus:border-[#829A83]"
+                    disabled={isSaving}
                 >
                     {productCategories.map((item) => (
                         <option key={item} value={item}>
@@ -164,6 +192,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                         setTrackingMode(event.target.value as 'sizes' | 'simple')
                     }
                     className="w-full min-w-0 rounded-xl border border-gray-200 p-3 text-base outline-none focus:border-[#829A83]"
+                    disabled={isSaving}
                 >
                     <option value="sizes">Por tamanho</option>
                     <option value="simple">Quantidade total</option>
@@ -181,7 +210,8 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                         <button
                             type="button"
                             onClick={addSize}
-                            className="flex items-center gap-1 text-sm font-medium text-[#829A83] hover:text-[#536B56]"
+                            disabled={isSaving}
+                            className="flex items-center gap-1 text-sm font-medium text-[#829A83] hover:text-[#536B56] disabled:opacity-50"
                         >
                             <Plus size={16} />
                             Adicionar tamanho
@@ -207,6 +237,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                                     placeholder="Ex.: RN"
                                     className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-3 text-base sm:p-2"
                                     required
+                                    disabled={isSaving}
                                 />
                             </div>
 
@@ -225,6 +256,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                                         updateSize(item.id, 'quantity', Number(event.target.value))
                                     }
                                     className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-3 text-base sm:p-2"
+                                    disabled={isSaving}
                                 />
                             </div>
 
@@ -244,6 +276,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                                         updateSize(item.id, 'acquired', Number(event.target.value))
                                     }
                                     className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-3 text-base sm:p-2"
+                                    disabled={isSaving}
                                 />
                             </div>
 
@@ -252,7 +285,8 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                                 <button
                                     type="button"
                                     onClick={() => removeSize(item.id)}
-                                    className="flex items-center gap-2 rounded-lg p-2 text-sm text-red-500 transition hover:bg-red-50"
+                                    disabled={isSaving}
+                                    className="flex items-center gap-2 rounded-lg p-2 text-sm text-red-500 transition hover:bg-red-50 disabled:opacity-50"
                                     aria-label="Remover tamanho"
                                 >
                                     <Trash2 size={18} />
@@ -279,6 +313,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                             value={quantity}
                             onChange={(event) => setQuantity(Number(event.target.value))}
                             className="w-full min-w-0 rounded-xl border border-gray-200 p-3 text-base"
+                            disabled={isSaving}
                         />
                     </div>
 
@@ -295,6 +330,7 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                             value={acquired}
                             onChange={(event) => setAcquired(Number(event.target.value))}
                             className="w-full min-w-0 rounded-xl border border-gray-200 p-3 text-base"
+                            disabled={isSaving}
                         />
                     </div>
                 </div>
@@ -312,24 +348,37 @@ function ProductForm({ onSave, onCancel, initialProduct }: ProductFormProps) {
                     placeholder="Informações adicionais sobre o produto..."
                     rows={3}
                     className="w-full min-w-0 resize-y rounded-xl border border-gray-200 p-3 text-base outline-none focus:border-[#829A83]"
+                    disabled={isSaving}
                 />
             </div>
+
+            {/* Mensagem de erro */}
+            {saveError && (
+                <p
+                    role="alert"
+                    className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600"
+                >
+                    {saveError}
+                </p>
+            )}
 
             {/* Botões */}
             <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="w-full rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600 transition hover:bg-gray-50 sm:w-auto"
+                    disabled={isSaving}
+                    className="w-full rounded-xl border border-gray-200 px-5 py-3 text-sm text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                     Cancelar
                 </button>
 
                 <button
                     type="submit"
-                    className="w-full rounded-xl bg-[#829A83] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#6F896F] sm:w-auto"
+                    disabled={isSaving}
+                    className="w-full rounded-xl bg-[#829A83] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#6F896F] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
-                    Salvar produto
+                    {isSaving ? 'Salvando...' : 'Salvar produto'}
                 </button>
             </div>
         </form>

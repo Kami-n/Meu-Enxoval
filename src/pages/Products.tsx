@@ -12,6 +12,7 @@ import {
 import ProductForm from '../components/products/ProductForm'
 import ProductList from '../components/products/ProductList'
 import { calculateProductStats } from '../utils/productStats'
+import { supabase } from '../lib/supabase'
 
 import type { Product } from '../types/Product'
 import type { Dispatch, SetStateAction } from 'react'
@@ -44,6 +45,7 @@ const categories = [
     'Brinquedos',
     'Livros',
     'Mamãe',
+    'Outros',
 ]
 
 // Calcular quantidade pendente de cada produto
@@ -87,6 +89,8 @@ function Products({
 
     const [sortOrder, setSortOrder] =
         useState<SortOption>('default')
+
+    const [actionError, setActionError] = useState('')
 
     // Sincronizar o filtro recebido pelo Dashboard
     useEffect(() => {
@@ -154,8 +158,31 @@ function Products({
         }
     })
 
-    // Salvar produto novo ou edição
-    function handleSave(product: Product) {
+    // Salvar produto novo ou edição no Supabase
+    async function handleSave(product: Product): Promise<void> {
+        setActionError('')
+
+        const { error } = await supabase.rpc('save_product', {
+            p_product: product,
+        })
+
+        if (error) {
+            console.error('Erro ao salvar produto:', error)
+
+            const reservationSizeError =
+                'Não é possível remover um tamanho que possui reservas vinculadas.'
+
+            const errorMessage = error.message.includes(
+                'Não é possível remover um tamanho que possui reservas vinculadas'
+            )
+                ? reservationSizeError
+                : error.message ||
+                'Não foi possível salvar o produto. Tente novamente.'
+
+            throw new Error(errorMessage)
+        }
+
+        // Atualizar a lista somente após confirmação do Supabase
         setProducts((current) => {
             const exists = current.some(
                 (item) => item.id === product.id
@@ -177,6 +204,7 @@ function Products({
 
     // Editar produto
     function handleEdit(product: Product) {
+        setActionError('')
         setSelectedProduct(product)
         setShowForm(true)
     }
@@ -190,21 +218,51 @@ function Products({
 
     // Adicionar novo produto
     function handleAddProduct() {
+        setActionError('')
         setSelectedProduct(null)
         setShowForm(true)
         onClearSelectedProduct()
     }
 
-    // Excluir produto
-    function handleDelete(id: string) {
+    // Excluir produto da lista (exclusão lógica)
+
+    async function handleDelete(id: string) {
         const confirmed = window.confirm(
-            'Tem certeza de que deseja excluir este produto?'
+            'Tem certeza de que deseja excluir este produto? Ele será removido da sua lista, mas os registros de possíveis reservas serão preservados.'
         )
 
-        if (confirmed) {
-            setProducts((current) =>
-                current.filter((product) => product.id !== id)
+        if (!confirmed) return
+
+        setActionError('')
+
+        const { error } = await supabase.rpc(
+            'deactivate_product',
+            {
+                p_product_id: id,
+            }
+        )
+
+        if (error) {
+            console.error('Erro ao excluir produto:', error)
+
+            const errorMessage = error.message.includes(
+                'Não é possível excluir este produto enquanto houver reservas ativas'
             )
+                ? 'Não é possível excluir este produto enquanto houver reservas ativas. Cancele ou confirme as reservas primeiro.'
+                : error.message || 'Não foi possível excluir o produto. Tente novamente.'
+
+            setActionError(errorMessage)
+            return
+        }
+
+        // Remover da interface somente após confirmação do banco
+        setProducts((current) =>
+            current.filter((product) => product.id !== id)
+        )
+
+        if (selectedProduct?.id === id) {
+            setSelectedProduct(null)
+            setShowForm(false)
         }
     }
 
@@ -242,6 +300,25 @@ function Products({
                     Adicionar produto
                 </button>
             </div>
+
+            {/* Mensagem de erro das operações */}
+            {actionError && (
+                <div
+                    role="alert"
+                    className="flex items-start justify-between gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600"
+                >
+                    <p>{actionError}</p>
+
+                    <button
+                        type="button"
+                        onClick={() => setActionError('')}
+                        aria-label="Fechar mensagem"
+                        className="shrink-0"
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+            )}
 
             {/* Busca e filtro de categoria */}
             {!showForm && (

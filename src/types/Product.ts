@@ -25,7 +25,7 @@ export const productCategories = [
     'Quarto',
     'Banho',
     'Saúde',
-    'Briquedos',
+    'Brinquedos',
     'Livros',
     'Mamãe',
     'Outros',

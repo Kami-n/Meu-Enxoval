@@ -1,7 +1,17 @@
 
-import { Bell, Share2 } from "lucide-react"
+import { Bell, Share2, LogOut } from 'lucide-react'
+
+import { supabase } from '../../lib/supabase'
 
 function Header() {
+    const handleSignOut = async () => {
+        const { error } = await supabase.auth.signOut()
+
+        if (error) {
+            console.error('Erro ao sair da conta:', error)
+        }
+    }
+
     return (
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E5DC] bg-white px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
             <div>
@@ -29,6 +39,15 @@ function Header() {
                 >
                     <Share2 size={17} />
                     Compartilhar lista
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 rounded-xl border border-[#D9E1D7] px-3 py-2.5 text-xs font-medium text-[#536B56] transition hover:bg-[#F4F5F0] sm:px-4 sm:text-sm"
+                >
+                    <LogOut size={17} />
+                    Sair
                 </button>
             </div>
         </header>

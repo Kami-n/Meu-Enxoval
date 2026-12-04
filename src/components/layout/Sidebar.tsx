@@ -7,9 +7,9 @@ import {
     Gift,
     Settings,
     ExternalLink,
-} from "lucide-react"
+} from 'lucide-react'
 
-type Page = "dashboard" | "products"
+type Page = 'dashboard' | 'products' | 'reservations'
 
 interface SidebarProps {
     currentPage: Page
@@ -18,20 +18,26 @@ interface SidebarProps {
 
 const menuItems = [
     {
-        label: "Dashboard",
+        label: 'Dashboard',
         icon: LayoutDashboard,
-        page: "dashboard" as const,
+        page: 'dashboard',
     },
     {
-        label: "Meu enxoval",
+        label: 'Meu enxoval',
         icon: Package,
-        page: "products" as const,
+        page: 'products',
     },
-]
+    {
+        label: 'Reservas',
+        icon: Gift,
+        page: 'reservations',
+    },
+] as const
 
 function Sidebar({ currentPage, onNavigate }: SidebarProps) {
     return (
         <aside className="flex w-full shrink-0 flex-col border-b border-[#E8E5DC] bg-white p-4 sm:p-5 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+
             <div className="mb-5 flex items-center gap-3 lg:mb-10">
                 <div className="rounded-xl bg-[#E5EDE3] p-2">
                     <Baby className="h-7 w-7 text-[#829A83]" />
@@ -63,8 +69,8 @@ function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                             onClick={() => onNavigate(item.page)}
                             className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
                                 isActive
-                                    ? "bg-[#E5EDE3] font-semibold text-[#536B56]"
-                                    : "text-gray-500 hover:bg-[#F4F5F0]"
+                                    ? 'bg-[#E5EDE3] font-semibold text-[#536B56]'
+                                    : 'text-gray-500 hover:bg-[#F4F5F0]'
                             }`}
                         >
                             <Icon size={19} />
@@ -75,6 +81,7 @@ function Sidebar({ currentPage, onNavigate }: SidebarProps) {
             </nav>
 
             <div className="mt-4 hidden flex-col gap-2 border-t border-[#E8E5DC] pt-4 lg:mt-auto lg:flex">
+
                 <button
                     type="button"
                     className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
@@ -85,14 +92,7 @@ function Sidebar({ currentPage, onNavigate }: SidebarProps) {
 
                 <button
                     type="button"
-                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
-                >
-                    <Gift size={19} />
-                    Reservas
-                </button>
-
-                <button
-                    type="button"
+                    onClick={() => window.open('/lista', '_blank')}
                     className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
                 >
                     <ExternalLink size={19} />
