@@ -24,10 +24,10 @@ function Auth() {
 
             if (error) throw error
         } catch (err) {
+            console.error('Erro ao realizar login:', err)
+
             setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Não foi possível realizar o login.'
+                'Não foi possível entrar. Confira seu e-mail e sua senha e tente novamente.'
             )
         } finally {
             setLoading(false)
