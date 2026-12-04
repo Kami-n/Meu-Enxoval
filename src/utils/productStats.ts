@@ -63,7 +63,8 @@ export function calculateProductStats(
         categories.set(product.category, current)
     })
 
-    stats.totalPending = Math.max(0, stats.totalDesired - stats.totalAcquired,)
+    stats.totalPending = Array.from(categories.values()).reduce((sum, category) => sum + category.pending,
+        0,)
     stats.percentage = stats.totalDesired > 0 ? Math.round((stats.totalAcquired / stats.totalDesired) * 100,) : 0
     stats.categories = Array.from(categories.values()).map((category) =>
         ({...category, percentage: category.desired > 0 ? Math.round((category.acquired / category.desired) * 100,) : 0,}))

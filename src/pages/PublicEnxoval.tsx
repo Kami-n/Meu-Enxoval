@@ -68,9 +68,13 @@ function PublicEnxoval() {
 
         if (error) {
             console.error('Erro ao carregar lista pública:', error)
-            setErrorMessage(
-                'Não foi possível carregar o enxoval. Tente novamente.'
-            )
+
+            if (showLoading) {
+                setErrorMessage(
+                    'Não foi possível carregar o enxoval. Tente novamente.'
+                )
+            }
+
             setLoading(false)
             return
         }
@@ -233,8 +237,7 @@ function PublicEnxoval() {
                     productId: activeProduct.id,
                     type: 'error',
                     message:
-                        error.message ||
-                        'Não foi possível realizar a reserva. Atualize a lista e tente novamente.',
+                        'Não foi possível realizar a reserva. A disponibilidade pode ter mudado. Atualize a lista e tente novamente.',
                 })
 
                 return
