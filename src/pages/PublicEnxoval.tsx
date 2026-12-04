@@ -43,6 +43,7 @@ function PublicEnxoval() {
     const [products, setProducts] = useState<PublicProduct[]>([])
     const [loading, setLoading] = useState(true)
     const [errorMessage, setErrorMessage] = useState('')
+    const [selectedCategory, setSelectedCategory] = useState('Todas')
 
     // Formulário de reserva
     const [activeProductId, setActiveProductId] = useState<string | null>(null)
@@ -83,6 +84,25 @@ function PublicEnxoval() {
     }, [loadProducts])
 
     const totalProducts = products.length
+
+    // Categorias disponíveis na lista
+    const categories = [
+        'Todas',
+        ...Array.from(
+            new Set(
+                products
+                    .map((product) => product.category)
+                    .filter((category) => category.trim() !== '')
+            )
+        ).sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    ]
+
+    // Produtos conforme a categoria selecionada
+    const filteredProducts = selectedCategory === 'Todas'
+        ? products
+        : products.filter(
+            (product) => product.category === selectedCategory
+        )
 
     const totalAvailable = products.reduce((total, product) => {
         if (product.trackingMode === 'simple') {
@@ -370,6 +390,41 @@ function PublicEnxoval() {
                                 <p className="mt-1 text-xs leading-5 text-[#788579] sm:text-sm">
                                     Confira os itens que fazem parte do enxoval.
                                 </p>
+
+                                {/* Filtros por categoria */}
+                                {products.length > 0 && (
+                                    <div className="mt-5">
+                                        <p className="mb-2 text-xs font-medium text-[#788579]">
+                                            Filtrar por categoria
+                                        </p>
+
+                                        <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+                                            <div className="flex w-max gap-2">
+                                                {categories.map((category) => (
+                                                    <button
+                                                        key={category}
+                                                        type="button"
+                                                        onClick={() => setSelectedCategory(category)}
+                                                        className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+                                                            selectedCategory === category
+                                                                ? 'border-[#829A83] bg-[#829A83] text-white'
+                                                                : 'border-[#E5E8DF] bg-white text-[#526B58] hover:bg-[#E9EFE5]'
+                                                        }`}
+                                                    >
+                                                        {category}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <p className="mt-2 text-xs text-[#82917F]">
+                                            {filteredProducts.length}{' '}
+                                            {filteredProducts.length === 1
+                                                ? 'produto encontrado'
+                                                : 'produtos encontrados'}
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {products.length === 0 ? (
@@ -384,10 +439,22 @@ function PublicEnxoval() {
                                         Em breve teremos novidades por aqui!
                                     </p>
                                 </div>
+                            ) : filteredProducts.length === 0 ? (
+                                <div className="rounded-2xl border border-[#E5E8DF] bg-white p-6 text-center">
+                                    <Package className="mx-auto mb-3 h-8 w-8 text-[#9BA99A]" />
+
+                                    <p className="font-medium text-[#526B58]">
+                                        Nenhum produto nesta categoria.
+                                    </p>
+
+                                    <p className="mt-1 text-sm text-[#788579]">
+                                        Escolha outra categoria para visualizar os presentes.
+                                    </p>
+                                </div>
                             ) : (
                                 <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
 
-                                    {products.map((product) => {
+                                    {filteredProducts.map((product) => {
                                         const canReserve =
                                             product.trackingMode === 'simple'
                                                 ? product.available > 0
