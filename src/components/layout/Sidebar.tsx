@@ -1,11 +1,8 @@
-
 import {
     Baby,
     LayoutDashboard,
     Package,
-    Tags,
     Gift,
-    Settings,
     ExternalLink,
 } from 'lucide-react'
 
@@ -68,45 +65,26 @@ function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                             type="button"
                             onClick={() => onNavigate(item.page)}
                             className={`flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
-                                isActive
-                                    ? 'bg-[#E5EDE3] font-semibold text-[#536B56]'
-                                    : 'text-gray-500 hover:bg-[#F4F5F0]'
-                            }`}
+    isActive
+        ? 'bg-[#E5EDE3] font-semibold text-[#536B56]'
+        : 'text-gray-500 hover:bg-[#F4F5F0]'
+}`}
                         >
                             <Icon size={19} />
                             {item.label}
                         </button>
                     )
                 })}
-            </nav>
-
-            <div className="mt-4 hidden flex-col gap-2 border-t border-[#E8E5DC] pt-4 lg:mt-auto lg:flex">
-
-                <button
-                    type="button"
-                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
-                >
-                    <Tags size={19} />
-                    Categorias
-                </button>
 
                 <button
                     type="button"
                     onClick={() => window.open('/lista', '_blank')}
-                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
+                    className="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 transition-colors hover:bg-[#F4F5F0]"
                 >
                     <ExternalLink size={19} />
                     Visualizar lista pública
                 </button>
-
-                <button
-                    type="button"
-                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-500 hover:bg-[#F4F5F0]"
-                >
-                    <Settings size={19} />
-                    Configurações
-                </button>
-            </div>
+            </nav>
         </aside>
     )
 }
